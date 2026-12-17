@@ -9,7 +9,7 @@ requires-python = ">=3.11"
 dependencies = [
     "torch",
     "transformers",
-    "datasets<4.0.0",
+    "datasets>=4.4.0",
     "accelerate",
     "scikit-learn",
     "mlflow",

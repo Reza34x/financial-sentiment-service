@@ -1,0 +1,11 @@
+pyproject.toml
+src/financial_sentiment.egg-info/PKG-INFO
+src/financial_sentiment.egg-info/SOURCES.txt
+src/financial_sentiment.egg-info/dependency_links.txt
+src/financial_sentiment.egg-info/requires.txt
+src/financial_sentiment.egg-info/top_level.txt
+src/sentiment/__init__.py
+src/sentiment/data.py
+src/sentiment/train.py
+tests/test_data.py
+tests/test_train.py

@@ -1,0 +1,11 @@
+torch
+transformers
+datasets>=4.4.0
+accelerate
+scikit-learn
+mlflow
+fastapi
+uvicorn
+pydantic
+httpx
+pytest
