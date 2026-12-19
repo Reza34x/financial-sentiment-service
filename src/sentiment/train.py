@@ -1,11 +1,9 @@
 import argparse
 import json
-import os
 import tempfile
 from collections import Counter
 from pathlib import Path
 
-import mlflow
 import numpy as np
 from sklearn.metrics import f1_score
 from transformers import (
@@ -19,6 +17,7 @@ from transformers import (
 from sentiment.data import LABEL_NAMES, load_splits
 
 MODEL_NAME = "distilbert-base-uncased"
+RUNS_DIR = "runs/financial-sentiment"  # view with: tensorboard --logdir runs
 
 
 def _macro_f1(eval_pred):
@@ -45,9 +44,10 @@ def train_model(output_dir, epochs=3, lr=2e-5, batch_size=16, seed=42):
         label2id={name: i for i, name in enumerate(LABEL_NAMES)},
     )
 
-    # checkpoints go to a temp dir so they never end up in the model folder or the Docker image
+ # checkpoints and TensorBoard logs both live under runs/, which is git-ignored
     args = TrainingArguments(
-        output_dir=tempfile.mkdtemp(),
+        output_dir=f"{RUNS_DIR}/checkpoints",
+        logging_steps=50,
         num_train_epochs=epochs,
         learning_rate=lr,
         per_device_train_batch_size=batch_size,
@@ -57,7 +57,7 @@ def train_model(output_dir, epochs=3, lr=2e-5, batch_size=16, seed=42):
         load_best_model_at_end=True,
         metric_for_best_model="f1_macro",
         seed=seed,
-        report_to="none",
+        report_to="tensorboard",
     )
     trainer = Trainer(
         model=model,
@@ -69,20 +69,13 @@ def train_model(output_dir, epochs=3, lr=2e-5, batch_size=16, seed=42):
         compute_metrics=_macro_f1,
     )
 
-    mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", "file:./mlruns"))
-    mlflow.set_experiment("financial-sentiment")
-    with mlflow.start_run():
-        mlflow.log_params(
-            {"model": MODEL_NAME, "epochs": epochs, "lr": lr, "batch_size": batch_size, "seed": seed}
-        )
-        trainer.train()
-        val_metrics = trainer.evaluate(val, metric_key_prefix="val")
-        test_metrics = trainer.evaluate(test, metric_key_prefix="test")
-        metrics = {
-            "val_f1_macro": val_metrics["val_f1_macro"],
-            "test_f1_macro": test_metrics["test_f1_macro"],
-        }
-        mlflow.log_metrics(metrics)
+    trainer.train()
+    val_metrics = trainer.evaluate(val, metric_key_prefix="val")
+    test_metrics = trainer.evaluate(test, metric_key_prefix="test")
+    metrics = {
+        "val_f1_macro": val_metrics["val_f1_macro"],
+        "test_f1_macro": test_metrics["test_f1_macro"],
+    }
 
     trainer.save_model(output_dir)
     tokenizer.save_pretrained(output_dir)
@@ -91,7 +84,9 @@ def train_model(output_dir, epochs=3, lr=2e-5, batch_size=16, seed=42):
     counts = Counter(train["label"])
     total = sum(counts.values())
     baseline = {LABEL_NAMES[i]: counts[i] / total for i in range(len(LABEL_NAMES))}
-    (Path(output_dir) / "baseline.json").write_text(json.dumps(baseline, indent=2))
+    out = Path(output_dir)
+    (out / "baseline.json").write_text(json.dumps(baseline, indent=2))
+    (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
 
     return metrics
 
@@ -102,4 +97,3 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", type=int, default=3)
     args = parser.parse_args()
     print(train_model(args.output, epochs=args.epochs))
-

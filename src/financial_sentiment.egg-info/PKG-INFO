@@ -7,9 +7,10 @@ Requires-Dist: transformers
 Requires-Dist: datasets>=4.4.0
 Requires-Dist: accelerate
 Requires-Dist: scikit-learn
-Requires-Dist: mlflow
 Requires-Dist: fastapi
 Requires-Dist: uvicorn
 Requires-Dist: pydantic
 Requires-Dist: httpx
 Requires-Dist: pytest
+Requires-Dist: torchvision>=0.29.2
+Requires-Dist: tensorboard>=2.22.0

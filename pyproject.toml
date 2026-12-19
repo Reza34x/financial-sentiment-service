@@ -12,12 +12,13 @@ dependencies = [
     "datasets>=4.4.0",
     "accelerate",
     "scikit-learn",
-    "mlflow",
     "fastapi",
     "uvicorn",
     "pydantic",
     "httpx",
     "pytest",
+    "torchvision>=0.29.2",
+    "tensorboard>=2.22.0",
 ]
 
 [tool.setuptools.packages.find]
