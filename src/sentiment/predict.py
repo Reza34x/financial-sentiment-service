@@ -13,10 +13,13 @@ class Predictor:
             raise FileNotFoundError(f"No trained model found in {model_dir}")
         self.tokenizer = AutoTokenizer.from_pretrained(path)
         self.model = AutoModelForSequenceClassification.from_pretrained(path)
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.model.to(self.device)
         self.model.eval()
 
     def predict(self, text: str) -> dict:
         inputs = self.tokenizer(text, truncation=True, max_length=128, return_tensors="pt")
+        inputs = {key: value.to(self.device)for key, value in inputs.items()}
         with torch.no_grad():
             logits = self.model(**inputs).logits
         probs = torch.softmax(logits, dim=-1)[0].tolist()
