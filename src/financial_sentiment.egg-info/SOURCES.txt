@@ -5,7 +5,9 @@ src/financial_sentiment.egg-info/dependency_links.txt
 src/financial_sentiment.egg-info/requires.txt
 src/financial_sentiment.egg-info/top_level.txt
 src/sentiment/__init__.py
+src/sentiment/api.py
 src/sentiment/data.py
+src/sentiment/predict.py
 src/sentiment/train.py
 tests/test_api.py
 tests/test_data.py
