@@ -2,7 +2,7 @@ Metadata-Version: 2.4
 Name: financial-sentiment
 Version: 0.1.0
 Requires-Python: >=3.11
-Requires-Dist: torch
+Requires-Dist: torch==2.14.1
 Requires-Dist: transformers
 Requires-Dist: datasets>=4.4.0
 Requires-Dist: accelerate
@@ -12,5 +12,5 @@ Requires-Dist: uvicorn
 Requires-Dist: pydantic
 Requires-Dist: httpx
 Requires-Dist: pytest
-Requires-Dist: torchvision>=0.29.2
+Requires-Dist: torchvision==0.29.1
 Requires-Dist: tensorboard>=2.22.0

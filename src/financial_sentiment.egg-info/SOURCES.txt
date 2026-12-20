@@ -7,5 +7,6 @@ src/financial_sentiment.egg-info/top_level.txt
 src/sentiment/__init__.py
 src/sentiment/data.py
 src/sentiment/train.py
+tests/test_api.py
 tests/test_data.py
 tests/test_train.py
