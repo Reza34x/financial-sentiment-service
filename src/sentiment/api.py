@@ -1,12 +1,17 @@
+import json
 import os
+from collections import deque
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from pydantic import BaseModel, Field, field_validator
 
+from sentiment.drift import drift_report
 from sentiment.predict import Predictor
 
 MODEL_DIR = os.environ.get("MODEL_DIR", "models/distilbert-fpb")
+RECENT_WINDOW = 1000  # number of recent predictions kept for the drift check
 
 
 class PredictRequest(BaseModel):
@@ -25,6 +30,8 @@ class PredictRequest(BaseModel):
 async def lifespan(app: FastAPI):
     # a missing model raises here, so the server refuses to start instead of failing per request
     app.state.predictor = Predictor(MODEL_DIR)
+    app.state.baseline = json.loads((Path(MODEL_DIR) / "baseline.json").read_text())
+    app.state.recent_labels = deque(maxlen=RECENT_WINDOW)
     yield
 
 
@@ -38,4 +45,11 @@ def health():
 
 @app.post("/predict")
 def predict(request: PredictRequest):
-    return app.state.predictor.predict(request.text)
+    result = app.state.predictor.predict(request.text)
+    app.state.recent_labels.append(result["label"])
+    return result
+
+
+@app.get("/drift")
+def drift():
+    return drift_report(app.state.baseline, list(app.state.recent_labels))

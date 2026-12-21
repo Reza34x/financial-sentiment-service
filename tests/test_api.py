@@ -28,3 +28,8 @@ def test_long_text_is_truncated():
 def test_emoji_and_mixed_script_return_200():
     with TestClient(app) as client:
         assert client.post("/predict", json={"text": "Stocks 📈 was good"}).status_code == 200
+
+
+def test_drift_endpoint_reports_insufficient_data_at_start():
+    with TestClient(app) as client:
+        assert client.get("/drift").json() == {"status": "insufficient_data"}
