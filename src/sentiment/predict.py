@@ -16,10 +16,13 @@ class Predictor:
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model.to(self.device)
         self.model.eval()
+        # CPU/GPU usage confirmation
+        print(f"Selected device: {self.device}")
+        print(f"Model device: {next(self.model.parameters()).device}")
 
     def predict(self, text: str) -> dict:
         inputs = self.tokenizer(text, truncation=True, max_length=128, return_tensors="pt")
-        inputs = {key: value.to(self.device)for key, value in inputs.items()}
+        inputs = {key: value.to(self.device) for key, value in inputs.items()}
         with torch.no_grad():
             logits = self.model(**inputs).logits
         probs = torch.softmax(logits, dim=-1)[0].tolist()
