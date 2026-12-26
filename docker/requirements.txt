@@ -1,0 +1,5 @@
+transformers
+datasets>=4.4.0
+fastapi
+uvicorn
+pydantic
