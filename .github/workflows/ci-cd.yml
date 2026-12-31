@@ -57,3 +57,9 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
+            
+      - name: Deploy to Railway
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: npx --yes @railway/cli@latest redeploy --service "${{ vars.RAILWAY_SERVICE_ID }}" --yes
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
